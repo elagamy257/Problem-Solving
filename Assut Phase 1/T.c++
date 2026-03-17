@@ -8,12 +8,14 @@ const int mx = 2 * 1e5 + 5;
 void elagamy() { ios_base::sync_with_stdio(0), cin.tie(0), cout.tie(0); }
 int main() {
     elagamy();
-    
 
     int n,m,q;
     cin>>n>>m>>q;
 
-    vector<vector<ll>> g(n+1, vector<ll>(m+1,0));
+    vector<vector<ll>> g(n+2, vector<ll>(m+2,0));
+
+    vector<vector<ll>> d1(n+2, vector<ll>(m+2, 0));
+    vector<vector<ll>> d2(n+2, vector<ll>(m+2, 0));
 
     while(q--){
         int t,x,y,k;
@@ -22,24 +24,30 @@ int main() {
         cin>>t>>x>>y>>k>>a;
 
         if(t==1){
-            for(int i=0;i<k;i++){
-                int r=x+i;
-                int c=y+i;
+            int len = min(k, min(n - x + 1, m - y + 1));
 
-                if(r>n || c>m) break;
-
-                g[r][c]+=a;
-            }
+            d1[x][y] += a;
+            d1[x + len][y + len] -= a;
         }
         else{
-            for(int i=0;i<k;i++){
-                int r=x+i;
-                int c=y-i;
+            int len = min(k, min(n - x + 1, y));
 
-                if(r>n || c<1) break;
+            d2[x][y] += a;
+            d2[x + len][y - len] -= a;
+        }
+    }
 
-                g[r][c]+=a;
-            }
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            d1[i][j] += d1[i - 1][j - 1];
+            g[i][j] += d1[i][j];
+        }
+    }
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = m; j >= 1; j--) {
+            d2[i][j] += d2[i - 1][j + 1];
+            g[i][j] += d2[i][j];
         }
     }
 
